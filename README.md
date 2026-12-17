@@ -46,6 +46,14 @@ Result: 6 recommended security headers are missing.
 - **TLS verification failed**: the tool retries over HTTP and prints a warning.
 - **Request timeout**: check connectivity or try another target.
 
+## Tests
+
+```bash
+python -m unittest -v
+```
+
+They use mocked responses, so they don't need a network connection.
+
 ## Notes
 
 This is a passive check. It does not exploit or modify the target.
