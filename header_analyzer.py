@@ -19,15 +19,18 @@ def normalize_url(url):
 
 def analyze_headers(url):
     normalized_url = normalize_url(url)
+    requested_url = normalized_url
 
     try:
         response = requests.get(normalized_url, timeout=10, allow_redirects=True)
     except requests.exceptions.RequestException as exc:
         if normalized_url.startswith('https://'):
-            fallback_url = 'http://' + normalized_url.removeprefix('https://')
+            # slicing instead of str.removeprefix, which needs Python 3.9
+            fallback_url = 'http://' + normalized_url[len('https://'):]
             try:
                 print(f"[WARN] HTTPS request failed, retrying with HTTP: {fallback_url}")
                 response = requests.get(fallback_url, timeout=10, allow_redirects=True)
+                requested_url = fallback_url
             except requests.exceptions.RequestException as fallback_exc:
                 print(f"Error making request: {fallback_exc}")
                 sys.exit(1)
@@ -49,7 +52,7 @@ def analyze_headers(url):
     final_url = response.url
     parsed = urlparse(final_url)
 
-    print(f"Analyzing headers for: {normalized_url}")
+    print(f"Analyzing headers for: {requested_url}")
     print(f"Final URL: {final_url}")
     print(f"Status Code: {response.status_code}")
     print("-" * 60)
